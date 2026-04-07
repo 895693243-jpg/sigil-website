@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sigil — The Visible Ritual</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #F0EDE6;
+    --charcoal: #1C1A18;
+    --gold: #C9973A;
+    --sand: #B8A48A;
+    --divider: #D9CFBF;
+    --dark: #2C2520;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--charcoal); color: var(--parchment); font-family: 'Cormorant Garamond', serif; cursor: none; }
+
+  .cursor { width: 8px; height: 8px; background: var(--gold); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); box-shadow: 0 0 6px rgba(201,151,58,0.5); }
+  .cursor-ring { width: 28px; height: 28px; border: 0.5px solid rgba(201,151,58,0.4); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: left 0.1s ease, top 0.1s ease; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 1.5rem 3rem; display: flex; justify-content: space-between; align-items: center; }
+  .nav-logo { font-size: 1.1rem; font-style: italic; letter-spacing: 4px; color: var(--parchment); text-decoration: none; mix-blend-mode: difference; }
+  .nav-dot { display: inline-block; width: 0.11em; height: 0.11em; background: #C0392B; border-radius: 50%; vertical-align: super; margin: 0 1px; }
+  .nav-links { display: flex; gap: 3rem; list-style: none; }
+  .nav-links a { font-size: 0.62rem; letter-spacing: 3px; text-transform: uppercase; color: var(--parchment); text-decoration: none; opacity: 0.6; transition: opacity 0.3s; mix-blend-mode: difference; }
+  .nav-links a:hover { opacity: 1; }
+
+  .section-label { font-size: 0.6rem; letter-spacing: 4px; text-transform: uppercase; color: var(--sand); margin-bottom: 1.5rem; display: block; }
+
+  /* HERO */
+  .hero { height: 100vh; position: relative; overflow: hidden; display: flex; align-items: flex-end; }
+  .hero-bg { position: absolute; inset: 0; background-image: url('img_pen.png'); background-size: cover; background-position: center 40%; filter: brightness(0.65); transform: scale(1.05); }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(28,26,24,0.92) 0%, rgba(28,26,24,0.05) 60%); }
+  .hero-content { position: relative; z-index: 2; padding: 0 3rem 5rem; width: 100%; }
+  .hero-wordmark { font-size: clamp(5rem, 14vw, 13rem); font-style: italic; font-weight: 300; color: var(--parchment); line-height: 0.85; letter-spacing: -2px; opacity: 0; animation: fadeUp 1.4s ease forwards 0.3s; }
+  .hero-wordmark .reddot { display: inline-block; width: 0.15em; height: 0.15em; background: #C0392B; border-radius: 50%; vertical-align: super; margin-left: 0.02em; }
+  .hero-tagline { font-size: 0.7rem; letter-spacing: 5px; text-transform: uppercase; color: var(--sand); margin-top: 1rem; opacity: 0; animation: fadeUp 1.4s ease forwards 0.7s; }
+  .hero-scroll { position: absolute; bottom: 3rem; right: 3rem; font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: var(--sand); writing-mode: vertical-lr; opacity: 0; animation: fadeUp 1.4s ease forwards 1.1s; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* BEFORE — eye */
+  .before { height: 60vh; position: relative; overflow: hidden; }
+  .before img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: brightness(0.7); }
+  .before-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(28,26,24,0.75) 0%, transparent 65%); }
+  .before-text { position: absolute; top: 50%; left: 3rem; transform: translateY(-50%); max-width: 420px; }
+  .before-text p { font-size: clamp(1.6rem, 3vw, 3rem); font-style: italic; font-weight: 300; color: var(--parchment); line-height: 1.3; }
+  .before-text span { color: var(--sand); font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; display: block; margin-top: 1rem; }
+
+  /* MANIFESTO */
+  .manifesto { position: relative; padding: 8rem 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; overflow: hidden; }
+  .manifesto-bg { position: absolute; inset: 0; background-image: url('img_texture.jpg'); background-size: cover; background-position: center; opacity: 0.12; }
+  .manifesto-solid { position: absolute; inset: 0; background: var(--parchment); opacity: 0.92; }
+  .manifesto-left { position: relative; z-index: 2; }
+  .manifesto-statement { font-size: clamp(2.2rem, 4.5vw, 4.5rem); font-style: italic; font-weight: 300; line-height: 1.1; color: var(--charcoal); margin-bottom: 2rem; }
+  .manifesto-statement em { font-style: normal; color: var(--gold); }
+  .manifesto-brand-copy { font-size: 1.1rem; font-style: italic; font-weight: 300; color: var(--charcoal); line-height: 1.9; border-left: 1.5px solid var(--gold); padding-left: 1.2rem; }
+  .manifesto-brand-copy strong { font-style: normal; font-weight: 400; }
+  .manifesto-right { position: relative; z-index: 2; border-left: 0.5px solid var(--divider); padding-left: 3rem; }
+  .manifesto-body { font-size: 1rem; font-weight: 300; line-height: 1.95; color: #5A5650; margin-bottom: 2rem; }
+  .manifesto-quote { font-size: 0.9rem; font-style: italic; color: var(--charcoal); padding-left: 1rem; border-left: 1.5px solid var(--gold); line-height: 1.8; }
+
+  /* PATTERNS */
+  .patterns-hero { height: 50vh; position: relative; overflow: hidden; }
+  .patterns-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; filter: brightness(0.75); }
+  .patterns-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, var(--charcoal) 0%, transparent 60%); }
+  .patterns-hero-text { position: absolute; bottom: 2.5rem; left: 3rem; }
+  .patterns-hero-text h2 { font-size: clamp(2rem, 4.5vw, 4.5rem); font-style: italic; font-weight: 300; color: var(--parchment); }
+
+  .patterns { background: var(--charcoal); padding: 0 3rem 6rem; }
+  .patterns-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #3D3A35; margin-top: 3rem; }
+  .pattern-card { background: var(--dark); position: relative; overflow: hidden; aspect-ratio: 3/4; cursor: none; }
+  .pattern-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease, filter 0.6s ease; filter: brightness(0.82); }
+  .pattern-card:hover img { transform: scale(1.06); filter: brightness(1); }
+  .pattern-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(28,26,24,0.96) 0%, transparent 55%); }
+  .pattern-card-content { position: absolute; bottom: 0; left: 0; right: 0; padding: 1.4rem; }
+  .pattern-name { font-size: 1.3rem; font-style: italic; font-weight: 300; color: var(--parchment); margin-bottom: 0.4rem; }
+  .pattern-poem { font-size: 0.72rem; font-style: italic; color: var(--sand); line-height: 1.7; opacity: 0; transform: translateY(8px); transition: opacity 0.4s ease, transform 0.4s ease; }
+  .pattern-card:hover .pattern-poem { opacity: 1; transform: translateY(0); }
+  .pattern-gold-line { width: 20px; height: 0.5px; background: var(--gold); margin-bottom: 0.5rem; }
+
+  /* DRAW INTERACTION */
+  .draw-section { background: var(--charcoal); padding: 6rem 3rem; border-top: 0.5px solid #3D3A35; }
+  .draw-header { text-align: center; margin-bottom: 2.5rem; }
+  .draw-title { font-size: clamp(2rem, 4vw, 3.5rem); font-style: italic; font-weight: 300; color: var(--parchment); margin-bottom: 0.5rem; }
+  .draw-subtitle { font-size: 0.85rem; font-style: italic; color: var(--sand); line-height: 1.7; }
+  .canvas-wrap { position: relative; border: 0.5px solid #3D3A35; margin: 0 auto; max-width: 760px; }
+  canvas#sigil-canvas { display: block; width: 100%; cursor: none; }
+  .draw-controls { display: flex; gap: 1rem; margin-top: 1.2rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .size-btn { background: none; border: 0.5px solid #3D3A35; color: var(--sand); font-family: 'Cormorant Garamond', serif; font-size: 0.62rem; letter-spacing: 2.5px; text-transform: uppercase; padding: 0.5rem 1.2rem; cursor: pointer; transition: all 0.2s; }
+  .size-btn:hover, .size-btn.active { border-color: var(--gold); color: var(--gold); }
+  .clear-btn { background: none; border: 0.5px solid #3D3A35; color: var(--sand); font-family: 'Cormorant Garamond', serif; font-size: 0.62rem; letter-spacing: 3px; text-transform: uppercase; padding: 0.5rem 1.5rem; cursor: pointer; transition: all 0.2s; }
+  .clear-btn:hover { border-color: var(--parchment); color: var(--parchment); }
+  .draw-hint { font-size: 0.7rem; font-style: italic; color: #5A4A3A; text-align: center; margin-top: 1rem; }
+  .draw-hint span { color: var(--gold); }
+
+  /* SWATCHES */
+  .swatches { background: var(--dark); display: grid; grid-template-columns: 1fr 1fr; min-height: 50vh; }
+  .swatches-img { overflow: hidden; }
+  .swatches-img img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.88); }
+  .swatches-text { padding: 4rem; display: flex; flex-direction: column; justify-content: center; border-left: 0.5px solid #3D3A35; }
+  .swatches-title { font-size: 2.4rem; font-style: italic; font-weight: 300; color: var(--parchment); margin-bottom: 1.2rem; line-height: 1.2; }
+  .swatches-body { font-size: 0.95rem; font-weight: 300; line-height: 1.9; color: #9A8A7A; margin-bottom: 2rem; }
+  .coming-soon { font-size: 0.6rem; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); border: 0.5px solid var(--gold); display: inline-block; padding: 0.6rem 1.5rem; }
+
+  /* PRODUCT */
+  .product { background: var(--parchment); color: var(--charcoal); padding: 8rem 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+  .product-images { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--divider); }
+  .product-img-main { grid-column: span 2; overflow: hidden; aspect-ratio: 16/10; }
+  .product-img-main img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  .product-img-side { overflow: hidden; aspect-ratio: 1; }
+  .product-img-side img { width: 100%; height: 100%; object-fit: cover; }
+  .product-name { font-size: 2.8rem; font-style: italic; font-weight: 300; line-height: 1.1; margin-bottom: 0.5rem; }
+  .product-sub { font-size: 0.62rem; letter-spacing: 4px; text-transform: uppercase; color: var(--sand); margin-bottom: 2.5rem; display: block; }
+  .product-divider { height: 0.5px; background: var(--divider); margin-bottom: 2rem; }
+  .product-desc { font-size: 1rem; font-weight: 300; line-height: 1.9; color: #5A5650; margin-bottom: 2.5rem; }
+
+  /* Ingredients */
+  .ingredients-block { margin-bottom: 2.5rem; }
+  .ingredients-label { font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: var(--sand); margin-bottom: 0.8rem; display: block; }
+  .ingredient-list { display: flex; flex-direction: column; gap: 0.4rem; }
+  .ingredient-item { font-size: 0.85rem; font-style: italic; color: var(--charcoal); padding: 0.5rem 0.8rem; border-left: 1px solid var(--divider); line-height: 1.5; }
+  .ingredient-item strong { font-style: normal; font-weight: 400; color: #8A7060; font-size: 0.72rem; letter-spacing: 1px; display: block; margin-bottom: 1px; }
+
+  /* Hydrogel note */
+  .hydrogel-note { background: #EDE8DF; padding: 1rem 1.2rem; margin-bottom: 2.5rem; border-left: 1.5px solid var(--gold); }
+  .hydrogel-note p { font-size: 0.85rem; font-style: italic; color: #5A5650; line-height: 1.7; }
+  .hydrogel-note strong { font-style: normal; color: var(--charcoal); }
+
+  /* How to use */
+  .steps-wrap { margin-bottom: 0; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--divider); border: 0.5px solid var(--divider); margin-top: 0.8rem; }
+  .step { background: var(--parchment); padding: 1.1rem 0.5rem; text-align: center; }
+  .step-num { font-size: 1.3rem; font-style: italic; color: var(--gold); display: block; margin-bottom: 0.4rem; line-height: 1; }
+  .step-label { font-size: 0.6rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--charcoal); display: block; margin-bottom: 0.3rem; }
+  .step-note { font-size: 0.6rem; color: var(--sand); font-style: italic; line-height: 1.4; }
+  .step.final { background: var(--charcoal); }
+  .step.final .step-num { color: var(--gold); }
+  .step.final .step-label { color: var(--parchment); }
+  .step.final .step-note { color: var(--sand); }
+
+  /* GALLERY */
+  .gallery { background: var(--charcoal); padding: 6rem 3rem; }
+  .gallery-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; border-bottom: 0.5px solid #3D3A35; padding-bottom: 2rem; }
+  .gallery-title { font-size: clamp(2rem, 4vw, 4rem); font-style: italic; font-weight: 300; }
+  .gallery-cta-link { font-size: 0.62rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); text-decoration: none; border-bottom: 0.5px solid var(--gold); padding-bottom: 2px; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #3D3A35; }
+  .gallery-item { aspect-ratio: 1; overflow: hidden; position: relative; }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; filter: brightness(0.88); }
+  .gallery-item:hover img { transform: scale(1.05); filter: brightness(1.02); }
+  .gallery-item-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 1rem; background: linear-gradient(transparent, rgba(28,26,24,0.85)); opacity: 0; transition: opacity 0.3s; }
+  .gallery-item:hover .gallery-item-info { opacity: 1; }
+  .gallery-user { font-size: 0.7rem; color: var(--sand); }
+  .gallery-pattern-tag { font-size: 0.65rem; color: var(--gold); font-style: italic; }
+  .gallery-upload { margin-top: 3rem; text-align: center; padding: 3rem; border: 0.5px solid #3D3A35; }
+  .gallery-upload p { font-size: 1.1rem; font-style: italic; color: var(--sand); margin-bottom: 1.5rem; }
+  .btn-upload { display: inline-block; padding: 0.9rem 3rem; border: 0.5px solid var(--gold); font-size: 0.62rem; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); text-decoration: none; transition: background 0.3s, color 0.3s; font-family: 'Cormorant Garamond', serif; }
+  .btn-upload:hover { background: var(--gold); color: var(--charcoal); }
+
+  /* ABOUT */
+  .about-face { height: 65vh; position: relative; overflow: hidden; }
+  .about-face img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; filter: brightness(0.55); }
+  .about-face-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(28,26,24,1) 0%, transparent 50%); }
+  .about-text { background: var(--charcoal); padding: 6rem 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+  .about-title { font-size: clamp(4rem, 8vw, 8rem); font-style: italic; font-weight: 300; color: var(--parchment); line-height: 0.88; }
+  .about-title span { display: block; color: var(--gold); }
+  .about-right { border-left: 0.5px solid #3D3A35; padding-left: 3rem; }
+  .about-body { font-size: 1rem; font-weight: 300; line-height: 1.95; color: #9A8A7A; margin-bottom: 2rem; }
+  .about-body strong { color: var(--parchment); font-weight: 400; }
+  .about-closing { font-size: 1.2rem; font-style: italic; color: var(--parchment); line-height: 1.7; padding-left: 1.2rem; border-left: 1.5px solid var(--gold); }
+
+  footer { background: var(--charcoal); border-top: 0.5px solid #3D3A35; padding: 3rem; display: flex; justify-content: space-between; align-items: center; }
+  .footer-logo { font-size: 1.4rem; font-style: italic; font-weight: 300; letter-spacing: 3px; color: var(--parchment); }
+  .footer-reddot { display: inline-block; width: 0.13em; height: 0.13em; background: #C0392B; border-radius: 50%; vertical-align: super; }
+  .footer-tagline { font-size: 0.62rem; letter-spacing: 3px; text-transform: uppercase; color: var(--sand); }
+  .footer-copy { font-size: 0.58rem; color: #5A4A3A; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="#hero" class="nav-logo">S<span class="nav-dot"></span>gil</a>
+  <ul class="nav-links">
+    <li><a href="#manifesto">The Mark</a></li>
+    <li><a href="#patterns">Patterns</a></li>
+    <li><a href="#draw">Try it</a></li>
+    <li><a href="#product">Ritual</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#about">Show Up</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1 class="hero-wordmark">S<span class="reddot"></span>gil</h1>
+    <p class="hero-tagline">The Visible Ritual</p>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- BEFORE -->
+<section class="before">
+  <img src="img_eye.jpg" alt="before sigil">
+  <div class="before-overlay"></div>
+  <div class="before-text">
+    <p>The window between<br>the mirror<br>and the door.</p>
+    <span>Where it begins</span>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="manifesto" id="manifesto">
+  <div class="manifesto-bg"></div>
+  <div class="manifesto-solid"></div>
+  <div class="manifesto-left">
+    <span class="section-label" style="color:var(--sand)">The Mark</span>
+    <h2 class="manifesto-statement">
+      Not covering.<br>
+      Not hiding.<br>
+      <em>Drawing.</em>
+    </h2>
+    <p class="manifesto-brand-copy">
+      You were never meant to hide.<br><br>
+      Sigil is for the moment before you walk out the door —
+      when the skin you have is the skin you go out in.
+      <strong>Not despite the acne. With it.</strong>
+      Beautifully, intentionally, on your own terms.<br><br>
+      Imperfection is not the opposite of beauty.
+      <strong>It is where beauty gets interesting.</strong>
+    </p>
+  </div>
+  <div class="manifesto-right">
+    <p class="manifesto-body">
+      Kintsugi does not repair a broken vessel by hiding its damage.
+      It fills the break with gold — making the fracture
+      the most visible, most beautiful part of the object.
+    </p>
+    <p class="manifesto-body">
+      Sigil translates this logic onto skin.
+      The blemish is not concealed. It is drawn over.
+      The act of drawing is an act of choosing —
+      and that choice transforms the experience of being seen
+      from something to survive into something to own.
+    </p>
+    <blockquote class="manifesto-quote">
+      "The window between looking in the mirror
+      and walking out the door is the most emotionally
+      loaded moment in her day.
+      No existing product was designed for it.
+      Sigil is."
+    </blockquote>
+  </div>
+</section>
+
+<!-- PATTERNS -->
+<section class="patterns-hero">
+  <img src="img_hand.png" alt="The Patterns">
+  <div class="patterns-hero-overlay"></div>
+  <div class="patterns-hero-text">
+    <span class="section-label">The Patterns</span>
+    <h2>Choose your mark.</h2>
+  </div>
+</section>
+
+<section class="patterns" id="patterns">
+  <div class="patterns-grid">
+    <div class="pattern-card">
+      <img src="img_butterfly.png" alt="The Wing">
+      <div class="pattern-card-overlay"></div>
+      <div class="pattern-card-content">
+        <div class="pattern-gold-line"></div>
+        <p class="pattern-name">The Wing</p>
+        <p class="pattern-poem">"She did not hide the mark.<br>She gave it wings."</p>
+      </div>
+    </div>
+    <div class="pattern-card">
+      <img src="img_wave.png" alt="The Current">
+      <div class="pattern-card-overlay"></div>
+      <div class="pattern-card-content">
+        <div class="pattern-gold-line"></div>
+        <p class="pattern-name">The Current</p>
+        <p class="pattern-poem">"She did not still the water.<br>She learned to move with it."</p>
+      </div>
+    </div>
+    <div class="pattern-card">
+      <img src="img_crescent.png" alt="The Crescent">
+      <div class="pattern-card-overlay"></div>
+      <div class="pattern-card-content">
+        <div class="pattern-gold-line"></div>
+        <p class="pattern-name">The Crescent</p>
+        <p class="pattern-poem">"Even the moon shows only part of herself.<br>That part is enough."</p>
+      </div>
+    </div>
+    <div class="pattern-card">
+      <img src="img_abstract.png" alt="The Mark">
+      <div class="pattern-card-overlay"></div>
+      <div class="pattern-card-content">
+        <div class="pattern-gold-line"></div>
+        <p class="pattern-name">The Mark</p>
+        <p class="pattern-poem">"There is no name for what she drew.<br>That was the point."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DRAW INTERACTION -->
+<section class="draw-section" id="draw">
+  <div class="draw-header">
+    <span class="section-label">Try it · The Ritual</span>
+    <h2 class="draw-title">Draw your mark.</h2>
+    <p class="draw-subtitle">Move your cursor across the skin.<br>Make something intentional.</p>
+  </div>
+  <div class="canvas-wrap">
+    <canvas id="sigil-canvas"></canvas>
+  </div>
+  <div class="draw-controls">
+    <button class="size-btn" data-size="1">Fine</button>
+    <button class="size-btn active" data-size="2.5">Medium</button>
+    <button class="size-btn" data-size="5">Bold</button>
+    <button class="clear-btn" id="clearBtn">Clear</button>
+  </div>
+  <p class="draw-hint">Your mark. Your choice. <span>Show up.</span></p>
+</section>
+
+<!-- SWATCHES -->
+<section class="swatches">
+  <div class="swatches-img">
+    <img src="img_swatches.png" alt="Colour range">
+  </div>
+  <div class="swatches-text">
+    <span class="section-label">The Collection</span>
+    <h3 class="swatches-title">Gold is only<br>the beginning.</h3>
+    <p class="swatches-body">
+      The original Sigil formula comes in liquid gold —
+      warm, luminous, and metallic.
+      Future editions will extend the palette:
+      rose gold, copper, silver, and deep bronze.
+      Each colour a different mark.
+      Each mark a different statement.
+    </p>
+    <span class="coming-soon">More colours · Coming soon</span>
+  </div>
+</section>
+
+<!-- PRODUCT -->
+<section class="product" id="product">
+  <div class="product-images">
+    <div class="product-img-main">
+      <img src="img_pen.png" alt="Sigil applicator">
+    </div>
+    <div class="product-img-side">
+      <img src="img_box.png" alt="Sigil packaging" style="object-position:center 20%">
+    </div>
+    <div class="product-img-side">
+      <img src="img_hand.png" alt="Sigil in use" style="object-position:center 20%">
+    </div>
+  </div>
+
+  <div class="product-info">
+    <span class="section-label">The Ritual</span>
+    <h2 class="product-name">Sigil<br>Gold Applicator</h2>
+    <span class="product-sub">Gold Gel · 5ml · Hypoallergenic</span>
+    <div class="product-divider"></div>
+    <p class="product-desc">
+      A precision applicator containing liquid gold metallic gel.
+      Draw directly onto skin — over blemishes, or wherever you choose.
+      The gel sets in 30 seconds, leaving a raised luminous mark
+      that catches the light like jewellery worn from within.
+    </p>
+
+    <div class="hydrogel-note">
+      <p><strong>Water-based hydrogel formula —</strong> lightweight, breathable, and skin-compatible. Sets in 30 seconds without blocking pores. Leaves a luminous raised mark with a subtle three-dimensional quality.</p>
+    </div>
+
+    <div class="ingredients-block">
+      <span class="ingredients-label">Active ingredients</span>
+      <div class="ingredient-list">
+        <div class="ingredient-item">
+          <strong>Hydrogel base (Carbomer · Xanthan Gum)</strong>
+          Water-based carrier — controls flow, sets quickly, breathable
+        </div>
+        <div class="ingredient-item">
+          <strong>Niacinamide 3%</strong>
+          Calms inflammation, reduces redness around blemishes
+        </div>
+        <div class="ingredient-item">
+          <strong>Centella asiatica extract</strong>
+          Soothes and supports skin repair
+        </div>
+        <div class="ingredient-item">
+          <strong>Zinc PCA</strong>
+          Reduces excess sebum, antibacterial
+        </div>
+        <div class="ingredient-item">
+          <strong>24k gold mica pigment</strong>
+          Luminous metallic finish, skin-safe, non-comedogenic
+        </div>
+        <div class="ingredient-item">
+          <strong>Glycerin · Phenoxyethanol</strong>
+          Moisturising · preservation
+        </div>
+      </div>
+    </div>
+
+    <div class="steps-wrap">
+      <span class="ingredients-label">How to use</span>
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <span class="step-label">Remove cap</span>
+          <span class="step-note">pull upward</span>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <span class="step-label">Touch</span>
+          <span class="step-note">tip to skin</span>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <span class="step-label">Squeeze & draw</span>
+          <span class="step-note">two fingers,<br>slow stroke</span>
+        </div>
+        <div class="step">
+          <span class="step-num">4</span>
+          <span class="step-label">Set</span>
+          <span class="step-note">wait 30s</span>
+        </div>
+        <div class="step final">
+          <span class="step-num">5</span>
+          <span class="step-label">Show up</span>
+          <span class="step-note">you chose this</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="gallery-header">
+    <div>
+      <span class="section-label">The Gallery</span>
+      <h2 class="gallery-title">Your marks.</h2>
+    </div>
+    <a href="#" class="gallery-cta-link">Share yours</a>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item">
+      <img src="img_butterfly.png" alt="">
+      <div class="gallery-item-info">
+        <p class="gallery-user">@maya_draws</p>
+        <p class="gallery-pattern-tag">The Wing · ♦ 2.4k</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <img src="img_wave.png" alt="">
+      <div class="gallery-item-info">
+        <p class="gallery-user">@lena.skin</p>
+        <p class="gallery-pattern-tag">The Current · ♦ 891</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <img src="img_crescent.png" alt="">
+      <div class="gallery-item-info">
+        <p class="gallery-user">@nightbloom</p>
+        <p class="gallery-pattern-tag">The Crescent · ♦ 1.2k</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <img src="img_abstract.png" alt="">
+      <div class="gallery-item-info">
+        <p class="gallery-user">@yui_art</p>
+        <p class="gallery-pattern-tag">The Mark · ♦ 678</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <img src="img_face.jpg" alt="" style="object-position:center 30%">
+      <div class="gallery-item-info">
+        <p class="gallery-user">@chloe.v</p>
+        <p class="gallery-pattern-tag">The Wing · ♦ 3.1k</p>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <img src="img_butterfly.png" alt="" style="object-position:center 55%">
+      <div class="gallery-item-info">
+        <p class="gallery-user">@starface</p>
+        <p class="gallery-pattern-tag">The Current · ♦ 756</p>
+      </div>
+    </div>
+  </div>
+  <div class="gallery-upload">
+    <p>What will you draw?</p>
+    <a href="#" class="btn-upload">Share your mark</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-face">
+    <img src="img_face.jpg" alt="Show Up">
+    <div class="about-face-overlay"></div>
+  </div>
+  <div class="about-text">
+    <div>
+      <h2 class="about-title">Show<br><span>Up.</span></h2>
+      <span class="section-label" style="margin-top:2rem">Sigil · 2025</span>
+    </div>
+    <div class="about-right">
+      <p class="about-body">
+        This project began with a question: <strong>how can we help young people with acne turn a moment of self-doubt into an act of self-expression?</strong>
+      </p>
+      <p class="about-body">
+        Skincare works over weeks. Concealer tries to hide. Online communities offer support, but they are not there at the mirror. The moment before being seen belongs to nobody.
+      </p>
+      <p class="about-body">
+        Sigil was designed for that moment. Not to remove the acne. Not to cover it. <strong>To give her something intentional to do with it.</strong>
+      </p>
+      <blockquote class="about-closing">
+        "Imperfection is not the opposite of beauty.<br>
+        It is where beauty gets interesting."
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">S<span class="footer-reddot"></span>gil</div>
+  <p class="footer-tagline">The Visible Ritual</p>
+  <p class="footer-copy">Graduation Design Project · Yanru WU · 2025</p>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 80);
+});
+
+// Parallax hero
+window.addEventListener('scroll', () => {
+  const heroBg = document.querySelector('.hero-bg');
+  if (heroBg) heroBg.style.transform = `scale(1.05) translateY(${window.scrollY * 0.12}px)`;
+});
+
+// ── DRAW CANVAS ──
+const canvas = document.getElementById('sigil-canvas');
+const ctx = canvas.getContext('2d');
+
+const W = Math.min(window.innerWidth - 96, 760);
+const H = Math.round(W * 0.62);
+canvas.width = W;
+canvas.height = H;
+canvas.style.height = H + 'px';
+
+function drawBackground() {
+  const grad = ctx.createRadialGradient(W*0.38, H*0.42, 0, W*0.5, H*0.5, W*0.72);
+  grad.addColorStop(0, '#D4A882');
+  grad.addColorStop(0.45, '#C4926A');
+  grad.addColorStop(0.78, '#B07850');
+  grad.addColorStop(1, '#8B5E3C');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Pore texture
+  for (let i = 0; i < 2000; i++) {
+    ctx.beginPath();
+    ctx.arc(Math.random()*W, Math.random()*H, Math.random()*1.1, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(70,30,10,${Math.random()*0.16})`;
+    ctx.fill();
+  }
+
+  // Warm light
+  const light = ctx.createRadialGradient(W*0.12, H*0.08, 0, W*0.28, H*0.28, W*0.55);
+  light.addColorStop(0, 'rgba(255,215,150,0.28)');
+  light.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, W, H);
+
+  // Blemishes
+  [
+    {x:W*0.36, y:H*0.50, r:7},
+    {x:W*0.52, y:H*0.43, r:5},
+    {x:W*0.43, y:H*0.64, r:5.5},
+    {x:W*0.61, y:H*0.56, r:4},
+    {x:W*0.28, y:H*0.38, r:4.5},
+  ].forEach(b => {
+    const bg = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r*2.8);
+    bg.addColorStop(0, 'rgba(155,55,55,0.6)');
+    bg.addColorStop(0.5, 'rgba(140,50,50,0.25)');
+    bg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r*2.8, 0, Math.PI*2);
+    ctx.fillStyle = bg;
+    ctx.fill();
+  });
+}
+
+drawBackground();
+const bgSnap = ctx.getImageData(0, 0, W, H);
+
+let isDrawing = false;
+let pts = [];
+let brushSize = 2.5;
+
+function getGold(x1, y1, x2, y2) {
+  const g = ctx.createLinearGradient(x1, y1, x2, y2);
+  g.addColorStop(0, 'rgba(218,165,32,0.95)');
+  g.addColorStop(0.35, 'rgba(255,200,55,1)');
+  g.addColorStop(0.65, 'rgba(201,151,58,0.95)');
+  g.addColorStop(1, 'rgba(175,125,35,0.9)');
+  return g;
+}
+
+function drawStroke(x, y) {
+  if (!isDrawing) return;
+  pts.push({x, y});
+  if (pts.length < 3) return;
+  const p0 = pts[pts.length-3], p1 = pts[pts.length-2], p2 = pts[pts.length-1];
+  const mx = (p1.x+p2.x)/2, my = (p1.y+p2.y)/2;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  // Glow
+  ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.quadraticCurveTo(p1.x,p1.y,mx,my);
+  ctx.strokeStyle = 'rgba(201,151,58,0.12)'; ctx.lineWidth = brushSize*6; ctx.stroke();
+  // Main
+  ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.quadraticCurveTo(p1.x,p1.y,mx,my);
+  ctx.strokeStyle = getGold(p0.x,p0.y,p2.x,p2.y); ctx.lineWidth = brushSize*2.2; ctx.stroke();
+  // Highlight
+  ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.quadraticCurveTo(p1.x,p1.y,mx,my);
+  ctx.strokeStyle = 'rgba(255,235,110,0.45)'; ctx.lineWidth = brushSize*0.65; ctx.stroke();
+  ctx.restore();
+}
+
+function getPos(e) {
+  const r = canvas.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x:(cx-r.left)*(canvas.width/r.width), y:(cy-r.top)*(canvas.height/r.height) };
+}
+
+canvas.addEventListener('mousedown', e => { isDrawing=true; pts=[]; const p=getPos(e); pts.push(p); });
+canvas.addEventListener('mousemove', e => { const p=getPos(e); drawStroke(p.x,p.y); });
+canvas.addEventListener('mouseup', () => { isDrawing=false; pts=[]; });
+canvas.addEventListener('mouseleave', () => { isDrawing=false; pts=[]; });
+canvas.addEventListener('touchstart', e => { e.preventDefault(); isDrawing=true; pts=[]; pts.push(getPos(e)); });
+canvas.addEventListener('touchmove', e => { e.preventDefault(); const p=getPos(e); drawStroke(p.x,p.y); });
+canvas.addEventListener('touchend', () => { isDrawing=false; pts=[]; });
+
+document.getElementById('clearBtn').addEventListener('click', () => ctx.putImageData(bgSnap,0,0));
+document.querySelectorAll('.size-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    brushSize = parseFloat(btn.dataset.size);
+  });
+});
+</script>
+</body>
+</html>
